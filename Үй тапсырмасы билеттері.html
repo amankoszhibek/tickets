@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Үй тапсырмасы билеттері</title>
+<style>
+:root{--bg:#f6f3ff;--fg:#1f1b33;--card:#7c5cff;--cardfg:#fff;--face:#fff;--muted:#6b6785;--ok:#12a86b;--accent:#ff9f1c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17142a;--fg:#f1eefe;--card:#6a4ef0;--face:#262244;--muted:#a9a4c9}}
+:root[data-theme="dark"]{--bg:#17142a;--fg:#f1eefe;--card:#6a4ef0;--face:#262244;--muted:#a9a4c9}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100%;padding:20px 16px 40px}
+main{max-width:640px;margin:0 auto}
+h1{font-size:1.5rem;text-align:center;margin:8px 0 4px}
+p.sub{text-align:center;color:var(--muted);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px}
+.t{aspect-ratio:3/4;border:0;border-radius:16px;background:var(--card);color:var(--cardfg);font-size:2rem;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 6px 16px rgba(80,50,200,.25);transition:transform .2s}
+.t small{font-size:.8rem;font-weight:500;opacity:.85}
+.t:hover:not(:disabled){transform:translateY(-4px) rotate(-1.5deg)}
+.t:disabled{cursor:default;opacity:.35;box-shadow:none}
+.t.open{opacity:1;background:var(--accent)}
+#res{margin-top:24px;background:var(--face);border-radius:18px;padding:20px;box-shadow:0 6px 20px rgba(0,0,0,.08);display:none}
+#res.show{display:block;animation:pop .35s}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+#res h2{margin:0 0 10px;font-size:1.25rem}
+#res p{margin:0;line-height:1.55;font-size:1.05rem}
+.free h2{color:var(--ok)}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opts button,#again{font:inherit;border:2px solid var(--card);background:transparent;color:var(--fg);border-radius:12px;padding:12px;text-align:left;cursor:pointer}
+.opts button:hover{background:var(--card);color:#fff}
+#again{display:block;margin:22px auto 0;text-align:center;background:var(--card);color:#fff;border:0;padding:12px 22px}
+</style>
+</head>
+<body>
+<main>
+<h1>🎟️ Үй тапсырмасы билеттері</h1>
+<p class="sub">Бір билетті таңда — тағдырың сонда!</p>
+<div class="grid" id="grid"></div>
+<div id="res" aria-live="polite"></div>
+<button id="again" hidden>🔄 Қайта ойнау</button>
+</main>
+<script>
+// Тапсырмаларды осы жерден өзгертуге болады
+var TASKS=[
+ "Абайдың «Қара сөздерінің» кез келген біреуін оқып, негізгі ойын 5–6 сөйлеммен жаз.",
+ "Қазақ тілінен 10 зат есім мен 10 сын есімді тап және олармен сөйлем құра.",
+ "«Менің сүйікті кітабым» тақырыбына 8–10 сөйлемнен тұратын шағын шығарма жаз."
+];
+var FREE="Құттықтаймыз! Бүгін үй тапсырмасынан босандың 🎉 Демал!";
+var grid=document.getElementById('grid'),res=document.getElementById('res'),again=document.getElementById('again');
+
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+
+function start(){
+  res.className='';res.innerHTML='';again.hidden=true;grid.innerHTML='';
+  var items=shuffle([{k:'free'},{k:'task',i:0},{k:'task',i:1},{k:'task',i:2},{k:'choice'}]);
+  items.forEach(function(it,n){
+    var b=document.createElement('button');
+    b.className='t';b.innerHTML=(n+1)+'<small>билет</small>';
+    b.onclick=function(){pick(b,it)};
+    grid.appendChild(b);
+  });
+}
+
+function pick(btn,it){
+  Array.prototype.forEach.call(grid.children,function(c){c.disabled=true});
+  btn.classList.add('open');
+  if(it.k==='free'){
+    res.className='show free';
+    res.innerHTML='<h2>🎉 Сенің билетің</h2><p>'+FREE+'</p>';
+  }else if(it.k==='task'){
+    res.className='show';
+    res.innerHTML='<h2>📝 Сенің тапсырмаң</h2><p>'+TASKS[it.i]+'</p>';
+  }else{
+    res.className='show';
+    res.innerHTML='<h2>✨ Таңдау мүмкіндігі!</h2><p>Өзіңе ұнайтын тапсырманы таңда:</p><div class="opts"></div>';
+    var box=res.querySelector('.opts');
+    TASKS.forEach(function(t,i){
+      var o=document.createElement('button');o.textContent=(i+1)+'. '+t;
+      o.onclick=function(){res.innerHTML='<h2>📝 Сен таңдаған тапсырма</h2><p>'+t+'</p>'};
+      box.appendChild(o);
+    });
+  }
+  again.hidden=false;
+}
+again.onclick=start;
+start();
+</script>
+</body>
+</html>
